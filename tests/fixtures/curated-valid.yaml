@@ -1,0 +1,19 @@
+Windows:
+  System:
+    - label: Open Quick Settings
+      keys: win+a
+  Navigation:
+    - label: Go Back
+      keys:
+        - alt+left
+        - alt+h
+PowerToys:
+  Launcher:
+    - label: Open PowerToys Run
+      keys: alt+space
+  Help:
+    - label: Open Shortcut Guide
+      keys: win+shift+/
+  Window Management:
+    - label: Toggle Always On Top
+      keys: win+ctrl+t

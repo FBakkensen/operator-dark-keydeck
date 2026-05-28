@@ -1,0 +1,25 @@
+keybindings:
+  - binding: alt+h
+    command: focus --direction left
+  - binding: alt+l
+    command: focus --direction right
+  - bindings:
+      - alt+shift+h
+      - alt+shift+left
+    command: move --direction left
+  - binding: alt+r
+    command: resize --width +2%
+  - binding: alt+1
+    command: focus --workspace 1
+  - binding: alt+shift+1
+    commands:
+      - move --workspace 1
+      - focus --workspace 1
+  - binding: alt+space
+    command: wm cycle-focus
+  - binding: alt+x
+    commands:
+      - focus --direction left
+      - resize --width -2%
+  - binding: alt+u
+    command: custom-command --flag value

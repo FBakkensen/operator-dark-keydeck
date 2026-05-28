@@ -1,0 +1,14 @@
+Windows:
+  System:
+    - label: Open Quick Settings
+      keys: win+a
+PowerToys:
+  Launcher:
+    - label: Open PowerToys Run
+      keys: alt+space
+  Window Management:
+    - label: Toggle Always On Top
+      keys: win+ctrl+t
+  Help:
+    - label: Open Shortcut Guide
+      keys: win+shift+/

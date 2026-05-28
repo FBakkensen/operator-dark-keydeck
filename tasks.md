@@ -22,7 +22,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T001 - Helper Skeleton and Clean JSON Contract
 
-- Status: `Ready`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: Running the Node helper from the command line returns valid normalized JSON for empty fixture inputs and no non-JSON stdout noise.
 - PRD coverage: Node runtime helper, clean stdout, stderr diagnostics, helper tests.
@@ -41,7 +41,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T002 - Curated Windows and PowerToys Shortcuts
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: The helper loads curated Windows and verified PowerToys shortcuts from repo YAML and emits normalized rows.
 - PRD coverage: curated YAML, Windows/PowerToys sources, verified initial PowerToys shortcuts, invalid curated YAML error.
@@ -60,7 +60,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T003 - GlazeWM Config Parsing
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: The helper reads a GlazeWM config fixture and emits all active keybindings as normalized `GlazeWM` rows.
 - PRD coverage: runtime GlazeWM config source, all active bindings, unknown commands visible.
@@ -79,7 +79,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T004 - Merged Shortcut Model and Ordering
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: The helper emits one ordered model combining `GlazeWM`, `Windows`, and `PowerToys` sections exactly as the widget will render them.
 - PRD coverage: top-level source sections, semantic groups, equivalent bindings, deterministic ordering.
