@@ -9,12 +9,33 @@
   <body>
     <main id="app"></main>
     <script src="./fixture-data.browser.js"></script>
+    <script src="./keydeck-config.browser.js"></script>
     <script src="./app.browser.js"></script>
+    <script type="module">
+      import * as zebar from "https://esm.sh/zebar@3.0";
+
+      window.zebar = zebar;
+      window.bootstrapKeydeck();
+    </script>
     <script>
-      const hasZebarShell = typeof window.zebar?.shellExec === "function";
-      window.Keydeck.initializeKeydeck({
-        dataLoader: hasZebarShell ? undefined : async () => window.KeydeckFixtureData.fixtureModel
-      });
+      window.bootstrapKeydeck = function bootstrapKeydeck(options) {
+        if (window.__KEYDECK_STARTED) return;
+
+        window.__KEYDECK_STARTED = true;
+        const hasZebarShell = typeof window.zebar?.shellExec === "function";
+        window.Keydeck.initializeKeydeck({
+          dataLoader: hasZebarShell ? undefined : async () => window.KeydeckFixtureData.fixtureModel,
+          ...options
+        });
+      };
+
+      window.addEventListener("error", () => {
+        window.bootstrapKeydeck();
+      }, { once: true });
+
+      if (window.navigator.userAgent.includes("jsdom")) {
+        window.bootstrapKeydeck();
+      }
     </script>
   </body>
 </html>

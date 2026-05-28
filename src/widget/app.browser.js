@@ -1,5 +1,8 @@
 (function () {
-  const DEFAULT_HELPER_COMMAND = "node src/helper/cli.js";
+  const DEFAULT_HELPER_COMMAND = window.KEYDECK_HELPER_COMMAND ?? {
+    program: "node",
+    args: ["src/helper/cli.js"]
+  };
 
   function renderKeydeck(root, model, options = {}) {
     const document = root.ownerDocument;
@@ -65,7 +68,8 @@
         throw new Error("Zebar shell execution API is unavailable");
       }
 
-      const result = await shellExec(command);
+      const { program, args } = normalizeShellCommand(command);
+      const result = await shellExec(program, args);
       const stdout = typeof result === "string" ? result : result?.stdout ?? "";
       const stderr = typeof result === "string" ? "" : result?.stderr ?? "";
       const exitCode = typeof result === "string" ? 0 : result?.exitCode ?? result?.code ?? 0;
@@ -87,17 +91,23 @@
       ? zebar.currentWidget()
       : zebar?.currentWidget;
 
-    return {
-      close: () => {
-        if (typeof currentWidget?.close === "function") {
-          currentWidget.close();
-        }
-      },
-      requestFocus: () => {
+  return {
+    close: async () => {
+      if (typeof currentWidget?.close === "function") {
+        return currentWidget.close();
+      }
+
+      if (typeof currentWidget?.window?.tauri?.close === "function") {
+        return currentWidget.window.tauri.close();
+      }
+    },
+    requestFocus: async () => {
       if (typeof currentWidget?.focus === "function") {
-        currentWidget.focus();
+        return currentWidget.focus();
       } else if (typeof currentWidget?.requestFocus === "function") {
-        currentWidget.requestFocus();
+        return currentWidget.requestFocus();
+      } else if (typeof currentWidget?.window?.tauri?.setFocus === "function") {
+        return currentWidget.window.tauri.setFocus();
       }
     }
   };
@@ -293,6 +303,28 @@
 
   function firstLine(value) {
     return String(value ?? "").split(/\r?\n/).find((line) => line.trim())?.trim();
+  }
+
+  function normalizeShellCommand(command) {
+    if (command && typeof command === "object") {
+      return {
+        program: command.program,
+        args: Array.isArray(command.args) ? command.args : []
+      };
+    }
+
+    const parts = [];
+    const pattern = /"([^"]+)"|(\S+)/g;
+    let match;
+
+    while ((match = pattern.exec(command)) !== null) {
+      parts.push(match[1] ?? match[2]);
+    }
+
+    return {
+      program: parts[0] ?? command,
+      args: parts.slice(1)
+    };
   }
 
   function element(document, tagName, attributes = {}, children = []) {

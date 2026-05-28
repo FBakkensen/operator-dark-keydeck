@@ -177,7 +177,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T009 - Zebar Pack and Preset Definition
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: The repo contains an installable `operator-dark-keydeck` Zebar pack with the popup preset and narrowly scoped helper shell privilege.
 - PRD coverage: independent Zebar pack, transparent full-screen popup, shell privilege, active/focused monitor best effort.
@@ -192,10 +192,11 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 - Acceptance:
   - `npm test` passes.
   - Static validation confirms the pack can be copied to `~/.glzr/zebar/operator-dark-keydeck`.
+  - Verified by `tests/pack-contract.test.js`.
 
 ### T010 - Idempotent Install/Update Script
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: A script can copy the keydeck pack to a fixture `.glzr` tree and apply/check the bar trigger without broad rewrites.
 - PRD coverage: idempotent install/update, source repo stays separate from live install, avoids unrelated `.glzr` rewrites.
@@ -211,10 +212,11 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 - Acceptance:
   - `npm test` passes.
   - Script succeeds against a temp fixture tree twice in a row.
+  - Verified by `tests/pack-contract.test.js`.
 
 ### T011 - Operator Dark Bar KEYS Trigger Integration
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: The install path can add or verify the `KEYS` trigger on the right side of `operator-dark-bar` and call Zebar's widget start API.
 - PRD coverage: `KEYS` trigger, right-side placement, widget-to-widget popup launch, duplicate prevention where practical.
@@ -230,14 +232,15 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 - Acceptance:
   - `npm test` passes.
   - Fixture bar integration is idempotent and limited to the trigger area.
+  - Verified by `tests/pack-contract.test.js`.
 
 ## Phase 4: Runtime Verification and V1 Closeout
 
 ### T012 - Installed Zebar Runtime Smoke Test
 
-- Status: `Blocked`
+- Status: `Ready`
 - Kind: verification
-- Blocked by: T009, T010, T011
+- Blocked by: none; T009, T010, and T011 are complete.
 - Vertical outcome: The installed widget opens from the real bar and either passes all runtime checks or documents exact Zebar limitations.
 - PRD coverage: runtime acceptance checklist.
 - Verification steps:

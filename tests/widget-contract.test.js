@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { JSDOM } from "jsdom";
 
 import {
+  createZebarLifecycle,
   createZebarShellDataLoader,
   filterShortcutModel,
   initializeKeydeck,
@@ -75,10 +76,12 @@ test("widget renders the static Keydeck shell from shortcut model data", () => {
   assert.ok(findText(dom, "Open PowerToys Run"));
 });
 
-test("widget index uses file-safe classic scripts and renders from disk", async () => {
+test("widget index imports Zebar in runtime and keeps local fixture fallback", async () => {
   const html = readFileSync(widgetIndexPath, "utf8");
 
-  assert.doesNotMatch(html, /type=["']module["']/);
+  assert.match(html, /type=["']module["']/);
+  assert.match(html, /import \* as zebar from "https:\/\/esm\.sh\/zebar@3\.0"/);
+  assert.match(html, /bootstrapKeydeck/);
   assert.match(html, /app\.browser\.js/);
   assert.match(html, /fixture-data\.browser\.js/);
 
@@ -142,12 +145,29 @@ test("runtime initialization loads helper data once and renders it", async () =>
 });
 
 test("shell data loader parses stdout and reports shell and JSON failures", async () => {
+  const shellCalls = [];
   const loader = createZebarShellDataLoader({
-    shellExec: async () => ({ stdout: JSON.stringify(fixtureModel), stderr: "" }),
-    command: "node src/helper/cli.js"
+    shellExec: async (...args) => {
+      shellCalls.push(args);
+      return { stdout: JSON.stringify(fixtureModel), stderr: "" };
+    },
+    command: {
+      program: "cmd.exe",
+      args: [
+        "/c",
+        "C:\\Users\\FlemmingBK\\repo\\operator-dark-keydeck\\scripts\\run-keydeck-helper.cmd"
+      ]
+    }
   });
 
   assert.deepEqual(await loader(), fixtureModel);
+  assert.deepEqual(shellCalls, [[
+    "cmd.exe",
+    [
+      "/c",
+      "C:\\Users\\FlemmingBK\\repo\\operator-dark-keydeck\\scripts\\run-keydeck-helper.cmd"
+    ]
+  ]]);
 
   const failedShellLoader = createZebarShellDataLoader({
     shellExec: async () => ({ stdout: "", stderr: "no permission", exitCode: 1 }),
@@ -236,6 +256,27 @@ test("close, backdrop, panel, blur, and focus lifecycle hooks are wired", async 
 
   dom.window.document.querySelector(".keydeck-backdrop").click();
   assert.equal(closed, 2);
+});
+
+test("zebar lifecycle uses the current widget Tauri window API", async () => {
+  let closed = 0;
+  let focused = 0;
+  const lifecycle = createZebarLifecycle({
+    currentWidget: () => ({
+      window: {
+        tauri: {
+          close: async () => { closed += 1; },
+          setFocus: async () => { focused += 1; }
+        }
+      }
+    })
+  });
+
+  await lifecycle.close();
+  await lifecycle.requestFocus();
+
+  assert.equal(closed, 1);
+  assert.equal(focused, 1);
 });
 
 function createDom() {

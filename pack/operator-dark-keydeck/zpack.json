@@ -1,0 +1,57 @@
+{
+  "$schema": "https://github.com/glzr-io/zebar/raw/v3.3.1/resources/zpack-schema.json",
+  "name": "operator-dark-keydeck",
+  "version": "0.1.0",
+  "description": "Operator Dark shortcut reference popup.",
+  "tags": ["popup", "shortcuts", "glazewm", "operatordark"],
+  "previewImages": [],
+  "repositoryUrl": "",
+  "widgets": [
+    {
+      "name": "keydeck",
+      "htmlPath": "./index.html",
+      "zOrder": "top_most",
+      "shownInTaskbar": false,
+      "focused": true,
+      "resizable": false,
+      "transparent": true,
+      "includeFiles": [
+        "index.html",
+        "style.css",
+        "app.browser.js",
+        "fixture-data.browser.js",
+        "keydeck-config.browser.js"
+      ],
+      "caching": {
+        "defaultDuration": 0,
+        "rules": []
+      },
+      "privileges": {
+        "shellCommands": [
+          {
+            "program": "cmd.exe",
+            "argsRegex": "^/c .*operator-dark-keydeck[\\\\/]scripts[\\\\/]run-keydeck-helper\\.cmd$"
+          }
+        ]
+      },
+      "presets": [
+        {
+          "name": "popup",
+          "anchor": "top_left",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "width": "100%",
+          "height": "100%",
+          "monitorSelection": {
+            "type": "primary"
+          },
+          "dockToEdge": {
+            "enabled": false,
+            "edge": null,
+            "windowMargin": "0px"
+          }
+        }
+      ]
+    }
+  ]
+}
