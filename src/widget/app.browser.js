@@ -272,8 +272,82 @@
 
   function chooseSourceColumns(sections, columnCount) {
     if (columnCount >= 3) return sections.map((section) => [section]);
-    if (columnCount === 2 && sections.length === 3) return [[sections[0]], [sections[1], sections[2]]];
+
+    if (columnCount === 2) {
+      return balanceSourceSections(sections);
+    }
+
     return [sections];
+  }
+
+  function balanceSourceSections(sections) {
+    const weights = sections.map(countSectionRows);
+    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+    const targetWeight = totalWeight / 2;
+    const largestWeight = Math.max(...weights);
+    const largestIndex = weights.indexOf(largestWeight);
+
+    if (largestWeight > totalWeight - largestWeight) {
+      const [firstChunk, secondChunk] = splitSourceSectionNearWeight(sections[largestIndex], targetWeight);
+      return [
+        [...sections.slice(0, largestIndex), firstChunk],
+        [secondChunk, ...sections.slice(largestIndex + 1)]
+      ].map((column) => column.filter(Boolean));
+    }
+
+    let splitIndex = 1;
+    let leftWeight = weights[0];
+
+    while (
+      splitIndex < sections.length - 1 &&
+      Math.abs((leftWeight + weights[splitIndex]) - targetWeight) <= Math.abs(leftWeight - targetWeight)
+    ) {
+      leftWeight += weights[splitIndex];
+      splitIndex += 1;
+    }
+
+    return [sections.slice(0, splitIndex), sections.slice(splitIndex)];
+  }
+
+  function splitSourceSectionNearWeight(section, targetWeight) {
+    const groups = [...section.querySelectorAll(":scope > .shortcut-group")];
+    if (groups.length <= 1) return [section, null];
+
+    const groupWeights = groups.map(countSectionRows);
+    let splitIndex = 1;
+    let leftWeight = groupWeights[0];
+
+    while (
+      splitIndex < groups.length - 1 &&
+      Math.abs((leftWeight + groupWeights[splitIndex]) - targetWeight) <= Math.abs(leftWeight - targetWeight)
+    ) {
+      leftWeight += groupWeights[splitIndex];
+      splitIndex += 1;
+    }
+
+    return [
+      cloneSourceSectionWithGroups(section, groups.slice(0, splitIndex), false),
+      cloneSourceSectionWithGroups(section, groups.slice(splitIndex), true)
+    ];
+  }
+
+  function cloneSourceSectionWithGroups(section, groups, isContinuation) {
+    const fragment = section.ownerDocument.createElement("section");
+    const title = section.querySelector(":scope > .source-title");
+    fragment.className = "source-section";
+
+    if (title) {
+      const clonedTitle = title.cloneNode(true);
+      if (isContinuation) clonedTitle.classList.add("source-title-continuation");
+      fragment.append(clonedTitle);
+    }
+
+    fragment.append(...groups);
+    return fragment;
+  }
+
+  function countSectionRows(section) {
+    return Math.max(1, section.querySelectorAll(".shortcut-row").length);
   }
 
   function matchesShortcut(tokens, source, group, shortcut) {

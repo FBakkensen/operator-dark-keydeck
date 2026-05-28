@@ -61,6 +61,46 @@ const fixtureModel = {
   ]
 };
 
+const oversizedSourceModel = {
+  schemaVersion: 1,
+  sources: [
+    {
+      source: "GlazeWM",
+      groups: [
+        {
+          group: "Focus",
+          shortcuts: Array.from({ length: 8 }, (_, index) => ({
+            keys: [`Alt+${index}`],
+            label: `Focus ${index}`
+          }))
+        },
+        {
+          group: "Window Management",
+          shortcuts: Array.from({ length: 8 }, (_, index) => ({
+            keys: [`Alt+Shift+${index}`],
+            label: `Move Window ${index}`
+          }))
+        },
+        {
+          group: "Workspaces",
+          shortcuts: Array.from({ length: 8 }, (_, index) => ({
+            keys: [`Alt+${index + 1}`],
+            label: `Workspace ${index + 1}`
+          }))
+        }
+      ]
+    },
+    {
+      source: "Windows",
+      groups: fixtureModel.sources[1].groups
+    },
+    {
+      source: "PowerToys",
+      groups: fixtureModel.sources[2].groups
+    }
+  ]
+};
+
 test("widget renders the static Keydeck shell from shortcut model data", () => {
   const dom = createDom();
 
@@ -78,12 +118,14 @@ test("widget renders the static Keydeck shell from shortcut model data", () => {
 
 test("widget index imports Zebar in runtime and keeps local fixture fallback", async () => {
   const html = readFileSync(widgetIndexPath, "utf8");
+  const browserApp = readFileSync(resolve("src/widget/app.browser.js"), "utf8");
 
   assert.match(html, /type=["']module["']/);
   assert.match(html, /import \* as zebar from "https:\/\/esm\.sh\/zebar@3\.0"/);
   assert.match(html, /bootstrapKeydeck/);
   assert.match(html, /app\.browser\.js/);
   assert.match(html, /fixture-data\.browser\.js/);
+  assert.match(browserApp, /function balanceSourceSections/);
 
   const dom = await JSDOM.fromFile(widgetIndexPath, {
     resources: "usable",
@@ -110,6 +152,44 @@ test("widget CSS keeps shortcut labels single-line and lets key chips wrap", () 
   assert.match(css, /\.source-column\s*{[^}]*align-content:\s*start;/s);
   assert.doesNotMatch(css, /\.source-grid\[data-column-count="2"\]\s+\.source-section:nth-child\(3\)/s);
   assert.doesNotMatch(css, /\.shortcut-row\s*{[^}]*grid-template-columns:/s);
+});
+
+test("runtime layout splits an oversized source across two columns", async () => {
+  const dom = createDom();
+  const clientWidth = Object.getOwnPropertyDescriptor(dom.window.HTMLElement.prototype, "clientWidth");
+
+  Object.defineProperty(dom.window.HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get() {
+      return this.classList?.contains("source-grid") ? 920 : 0;
+    }
+  });
+
+  try {
+    await initializeKeydeck({
+      document: dom.window.document,
+      window: dom.window,
+      root: dom.window.document.querySelector("#app"),
+      dataLoader: async () => oversizedSourceModel,
+      lifecycle: {}
+    });
+  } finally {
+    if (clientWidth) {
+      Object.defineProperty(dom.window.HTMLElement.prototype, "clientWidth", clientWidth);
+    } else {
+      delete dom.window.HTMLElement.prototype.clientWidth;
+    }
+  }
+
+  const grid = dom.window.document.querySelector(".source-grid");
+  const columns = [...dom.window.document.querySelectorAll(".source-column")];
+
+  assert.equal(grid.dataset.columnCount, "2");
+  assert.equal(columns.length, 2);
+  assert.deepEqual(
+    columns.map((column) => [...column.querySelectorAll(".source-title")].map((title) => title.textContent)),
+    [["GlazeWM"], ["GlazeWM", "Windows", "PowerToys"]]
+  );
 });
 
 test("widget renders a concise error state when data loading fails", () => {
