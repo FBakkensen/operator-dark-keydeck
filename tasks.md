@@ -99,7 +99,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T005 - Static Keydeck Widget Shell
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: Opening the widget HTML with fixture data renders a centered `Keydeck` panel with source sections, groups, and rows.
 - PRD coverage: buildless Zebar widget, title, centered panel, dim backdrop, compact multi-column layout.
@@ -117,7 +117,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T006 - Widget Runtime Data Loading
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: The widget loads shortcut data once through a Zebar shell-executed Node helper and shows an explicit error state when loading fails.
 - PRD coverage: shell helper invocation, load once per open, explicit in-overlay diagnostics, clean JSON parse.
@@ -135,7 +135,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T007 - Type-to-Search Interaction
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: Typing in the overlay filters visible shortcuts without a visible input box.
 - PRD coverage: direct typing, deterministic fuzzy matching, result count, Backspace, Esc clears search first.
@@ -155,7 +155,7 @@ This plan is organized as vertical slices. Each technical slice must leave the r
 
 ### T008 - Close, Focus, and Popup Behavior Hooks
 
-- Status: `Pending`
+- Status: `Done`
 - Kind: implementation
 - Vertical outcome: The widget exposes correct close/focus behavior through mocked Zebar APIs before live runtime testing.
 - PRD coverage: close button, backdrop click, `Esc` closes when search is empty, request focus, do not close on blur.
