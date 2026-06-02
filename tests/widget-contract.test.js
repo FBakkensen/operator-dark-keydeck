@@ -101,6 +101,28 @@ const oversizedSourceModel = {
   ]
 };
 
+const unsplittableDominantModel = {
+  schemaVersion: 1,
+  sources: [
+    {
+      source: "Windows",
+      groups: fixtureModel.sources[1].groups
+    },
+    {
+      source: "PowerToys",
+      groups: [
+        {
+          group: "Launcher",
+          shortcuts: Array.from({ length: 12 }, (_, index) => ({
+            keys: [`Alt+Space+${index}`],
+            label: `PowerToys Action ${index}`
+          }))
+        }
+      ]
+    }
+  ]
+};
+
 test("widget renders the static Keydeck shell from shortcut model data", () => {
   const dom = createDom();
 
@@ -189,6 +211,45 @@ test("runtime layout splits an oversized source across two columns", async () =>
   assert.deepEqual(
     columns.map((column) => [...column.querySelectorAll(".source-title")].map((title) => title.textContent)),
     [["GlazeWM"], ["GlazeWM", "Windows", "PowerToys"]]
+  );
+});
+
+test("runtime layout keeps both columns populated when the dominant source has a single group", async () => {
+  const dom = createDom();
+  const clientWidth = Object.getOwnPropertyDescriptor(dom.window.HTMLElement.prototype, "clientWidth");
+
+  Object.defineProperty(dom.window.HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get() {
+      return this.classList?.contains("source-grid") ? 920 : 0;
+    }
+  });
+
+  try {
+    await initializeKeydeck({
+      document: dom.window.document,
+      window: dom.window,
+      root: dom.window.document.querySelector("#app"),
+      dataLoader: async () => unsplittableDominantModel,
+      lifecycle: {}
+    });
+  } finally {
+    if (clientWidth) {
+      Object.defineProperty(dom.window.HTMLElement.prototype, "clientWidth", clientWidth);
+    } else {
+      delete dom.window.HTMLElement.prototype.clientWidth;
+    }
+  }
+
+  const grid = dom.window.document.querySelector(".source-grid");
+  const columns = [...dom.window.document.querySelectorAll(".source-column")];
+
+  assert.equal(grid.dataset.columnCount, "2");
+  assert.equal(columns.length, 2);
+  columns.forEach((column) => assert.ok(column.querySelector(".source-section"), "column is not empty"));
+  assert.deepEqual(
+    columns.map((column) => [...column.querySelectorAll(".source-title")].map((title) => title.textContent)),
+    [["Windows"], ["PowerToys"]]
   );
 });
 

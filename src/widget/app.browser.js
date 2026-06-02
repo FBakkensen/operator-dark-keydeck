@@ -288,24 +288,19 @@
     const largestIndex = weights.indexOf(largestWeight);
 
     if (largestWeight > totalWeight - largestWeight) {
-      const [firstChunk, secondChunk] = splitSourceSectionNearWeight(sections[largestIndex], targetWeight);
-      return [
-        [...sections.slice(0, largestIndex), firstChunk],
-        [secondChunk, ...sections.slice(largestIndex + 1)]
-      ].map((column) => column.filter(Boolean));
+      const precedingWeight = weights.slice(0, largestIndex).reduce((sum, weight) => sum + weight, 0);
+      const [firstChunk, secondChunk] = splitSourceSectionNearWeight(sections[largestIndex], targetWeight - precedingWeight);
+
+      if (secondChunk) {
+        return [
+          [...sections.slice(0, largestIndex), firstChunk],
+          [secondChunk, ...sections.slice(largestIndex + 1)]
+        ];
+      }
+      // Single-group section can't be split; fall back to splitting between whole sections.
     }
 
-    let splitIndex = 1;
-    let leftWeight = weights[0];
-
-    while (
-      splitIndex < sections.length - 1 &&
-      Math.abs((leftWeight + weights[splitIndex]) - targetWeight) <= Math.abs(leftWeight - targetWeight)
-    ) {
-      leftWeight += weights[splitIndex];
-      splitIndex += 1;
-    }
-
+    const splitIndex = findBalancedSplitIndex(weights, targetWeight);
     return [sections.slice(0, splitIndex), sections.slice(splitIndex)];
   }
 
@@ -314,21 +309,27 @@
     if (groups.length <= 1) return [section, null];
 
     const groupWeights = groups.map(countSectionRows);
-    let splitIndex = 1;
-    let leftWeight = groupWeights[0];
-
-    while (
-      splitIndex < groups.length - 1 &&
-      Math.abs((leftWeight + groupWeights[splitIndex]) - targetWeight) <= Math.abs(leftWeight - targetWeight)
-    ) {
-      leftWeight += groupWeights[splitIndex];
-      splitIndex += 1;
-    }
+    const splitIndex = findBalancedSplitIndex(groupWeights, targetWeight);
 
     return [
       cloneSourceSectionWithGroups(section, groups.slice(0, splitIndex), false),
       cloneSourceSectionWithGroups(section, groups.slice(splitIndex), true)
     ];
+  }
+
+  function findBalancedSplitIndex(weights, targetWeight) {
+    let splitIndex = 1;
+    let leftWeight = weights[0];
+
+    while (
+      splitIndex < weights.length - 1 &&
+      Math.abs((leftWeight + weights[splitIndex]) - targetWeight) <= Math.abs(leftWeight - targetWeight)
+    ) {
+      leftWeight += weights[splitIndex];
+      splitIndex += 1;
+    }
+
+    return splitIndex;
   }
 
   function cloneSourceSectionWithGroups(section, groups, isContinuation) {
